@@ -1,0 +1,70 @@
+:root,
+:host {
+  /* Brand & Accent */
+  --tds-blue-500: #3182f6;
+  --tds-blue-600: #1b64da;
+  --tds-blue-50: #e8f3ff;
+
+  /* Surfaces */
+  --tds-surface: #ffffff;
+  --tds-surface-subtle: #f9fafb;
+  --tds-bg: #f2f4f6;
+
+  /* Text Hierarchy */
+  --tds-text-primary: #191f28;
+  --tds-text-secondary: #4e5968;
+  --tds-text-tertiary: #8b95a1;
+  --tds-text-inverse: #ffffff;
+
+  /* Semantic */
+  --tds-success: #03b26c;
+  --tds-success-bg: #e6f7ef;
+  --tds-warning: #f59f00;
+  --tds-warning-bg: #fff4e0;
+  --tds-danger: #f04452;
+  --tds-danger-bg: #ffebee;
+
+  /* Borders & Dividers */
+  --tds-border: #e5e8eb;
+  --tds-border-strong: #d1d6db;
+
+  /* Radii */
+  --tds-radius-control: 12px;
+  --tds-radius-card: 18px;
+  --tds-radius-sheet: 22px;
+  --tds-radius-pill: 9999px;
+
+  /* Spacing */
+  --tds-space-1: 4px;
+  --tds-space-2: 8px;
+  --tds-space-3: 12px;
+  --tds-space-4: 16px;
+  --tds-space-5: 20px;
+  --tds-space-6: 24px;
+  --tds-space-8: 32px;
+
+  /* Shadows */
+  --tds-shadow-card: 0 2px 12px rgba(25, 31, 40, 0.04);
+  --tds-shadow-float: 0 12px 32px rgba(25, 31, 40, 0.14);
+  --tds-shadow-toast: 0 8px 24px rgba(25, 31, 40, 0.18);
+
+  /* Typography */
+  --tds-font-family: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont,
+    'Apple SD Gothic Neo', 'Noto Sans KR', 'Segoe UI', sans-serif;
+
+  --tds-font-title-size: 22px;
+  --tds-font-title-line: 1.35;
+  --tds-font-title-weight: 700;
+
+  --tds-font-subtitle-size: 16px;
+  --tds-font-subtitle-line: 1.45;
+  --tds-font-subtitle-weight: 600;
+
+  --tds-font-body-size: 14px;
+  --tds-font-body-line: 1.55;
+  --tds-font-body-weight: 400;
+
+  --tds-font-caption-size: 12px;
+  --tds-font-caption-line: 1.45;
+  --tds-font-caption-weight: 500;
+}
