@@ -1,4 +1,4 @@
-package handler_test
+package httpapi_test
 
 import (
 	"bytes"
@@ -8,17 +8,21 @@ import (
 	"testing"
 	"time"
 
-	"agent-boilerplate/apps/auth/internal/auth"
-	"agent-boilerplate/apps/auth/internal/handler"
+	authapp "agent-boilerplate/apps/auth/internal/application/auth"
+	"agent-boilerplate/apps/auth/internal/domain/identity"
+	"agent-boilerplate/apps/auth/internal/infrastructure/persistence"
+	"agent-boilerplate/apps/auth/internal/infrastructure/token"
+	httpapi "agent-boilerplate/apps/auth/internal/presentation/http"
 
 	"github.com/gin-gonic/gin"
 )
 
 func setupTestRouter() *gin.Engine {
 	gin.SetMode(gin.TestMode)
-	presets := auth.NewInMemoryPresetRepository()
-	tokens := auth.NewJwtTokenService("test-secret-key-for-unit-tests-only", 5*time.Minute)
-	return handler.NewRouter(presets, tokens)
+	presets := persistence.NewInMemoryPresetRepository()
+	tokens := token.NewJwtTokenService("test-secret-key-for-unit-tests-only", 5*time.Minute)
+	service := authapp.NewService(presets, tokens)
+	return httpapi.NewRouter(service)
 }
 
 func TestLoginMeVerifyAndOpenAPI(t *testing.T) {
@@ -35,13 +39,13 @@ func TestLoginMeVerifyAndOpenAPI(t *testing.T) {
 	}
 
 	var loginResp struct {
-		Token  string      `json:"token"`
-		Claims auth.Claims `json:"claims"`
+		Token  string          `json:"token"`
+		Claims identity.Claims `json:"claims"`
 	}
 	if err := json.Unmarshal(loginRec.Body.Bytes(), &loginResp); err != nil {
 		t.Fatalf("decode login response: %v", err)
 	}
-	if loginResp.Token == "" || loginResp.Claims.TenantID != auth.TenantA || loginResp.Claims.Role != auth.RoleViewer {
+	if loginResp.Token == "" || loginResp.Claims.TenantID != identity.TenantA || loginResp.Claims.Role != identity.RoleViewer {
 		t.Fatalf("unexpected login response: %+v", loginResp)
 	}
 

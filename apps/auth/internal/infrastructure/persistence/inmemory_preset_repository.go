@@ -1,21 +1,19 @@
-package auth
+package persistence
 
-import "strings"
+import (
+	"strings"
 
-type PresetRepository interface {
-	List() []DemoPreset
-	FindByID(id string) (DemoPreset, bool)
-	FindByEmail(email string) (DemoPreset, bool)
-}
+	"agent-boilerplate/apps/auth/internal/domain/identity"
+)
 
 type InMemoryPresetRepository struct {
-	presets []DemoPreset
-	byID    map[string]DemoPreset
-	byEmail map[string]DemoPreset
+	presets []identity.DemoPreset
+	byID    map[string]identity.DemoPreset
+	byEmail map[string]identity.DemoPreset
 }
 
 func NewInMemoryPresetRepository() *InMemoryPresetRepository {
-	presets := []DemoPreset{
+	presets := []identity.DemoPreset{
 		{
 			ID:          "tenant-a-admin",
 			Label:       "토스페이먼츠 스토어 · 관리자",
@@ -25,9 +23,9 @@ func NewInMemoryPresetRepository() *InMemoryPresetRepository {
 			Email:       "admin@toss-store.kr",
 			Password:    "demo1234",
 			Sub:         "admin-a",
-			TenantID:    TenantA,
-			Role:        RoleAdmin,
-			ActorType:   ActorHuman,
+			TenantID:    identity.TenantA,
+			Role:        identity.RoleAdmin,
+			ActorType:   identity.ActorHuman,
 			Description: "품목·재고·주문 전체 관리 및 AI 전체 명령",
 		},
 		{
@@ -39,9 +37,9 @@ func NewInMemoryPresetRepository() *InMemoryPresetRepository {
 			Email:       "staff@toss-store.kr",
 			Password:    "demo1234",
 			Sub:         "staff-a",
-			TenantID:    TenantA,
-			Role:        RoleStaff,
-			ActorType:   ActorHuman,
+			TenantID:    identity.TenantA,
+			Role:        identity.RoleStaff,
+			ActorType:   identity.ActorHuman,
 			Description: "품목 조회 및 주문 생성",
 		},
 		{
@@ -53,9 +51,9 @@ func NewInMemoryPresetRepository() *InMemoryPresetRepository {
 			Email:       "viewer@toss-store.kr",
 			Password:    "demo1234",
 			Sub:         "viewer-a",
-			TenantID:    TenantA,
-			Role:        RoleViewer,
-			ActorType:   ActorHuman,
+			TenantID:    identity.TenantA,
+			Role:        identity.RoleViewer,
+			ActorType:   identity.ActorHuman,
 			Description: "품목·주문 읽기 전용 조회",
 		},
 		{
@@ -67,9 +65,9 @@ func NewInMemoryPresetRepository() *InMemoryPresetRepository {
 			Email:       "admin@hanbit-logis.kr",
 			Password:    "demo1234",
 			Sub:         "admin-b",
-			TenantID:    TenantB,
-			Role:        RoleAdmin,
-			ActorType:   ActorHuman,
+			TenantID:    identity.TenantB,
+			Role:        identity.RoleAdmin,
+			ActorType:   identity.ActorHuman,
 			Description: "한빛 물류 격리 데이터 전체 관리",
 		},
 		{
@@ -81,9 +79,9 @@ func NewInMemoryPresetRepository() *InMemoryPresetRepository {
 			Email:       "staff@hanbit-logis.kr",
 			Password:    "demo1234",
 			Sub:         "staff-b",
-			TenantID:    TenantB,
-			Role:        RoleStaff,
-			ActorType:   ActorHuman,
+			TenantID:    identity.TenantB,
+			Role:        identity.RoleStaff,
+			ActorType:   identity.ActorHuman,
 			Description: "한빛 물류 품목 조회 및 주문 생성",
 		},
 		{
@@ -95,15 +93,15 @@ func NewInMemoryPresetRepository() *InMemoryPresetRepository {
 			Email:       "viewer@hanbit-logis.kr",
 			Password:    "demo1234",
 			Sub:         "viewer-b",
-			TenantID:    TenantB,
-			Role:        RoleViewer,
-			ActorType:   ActorHuman,
+			TenantID:    identity.TenantB,
+			Role:        identity.RoleViewer,
+			ActorType:   identity.ActorHuman,
 			Description: "한빛 물류 읽기 전용 조회",
 		},
 	}
 
-	byID := make(map[string]DemoPreset, len(presets))
-	byEmail := make(map[string]DemoPreset, len(presets))
+	byID := make(map[string]identity.DemoPreset, len(presets))
+	byEmail := make(map[string]identity.DemoPreset, len(presets))
 	for _, p := range presets {
 		byID[p.ID] = p
 		byEmail[strings.ToLower(p.Email)] = p
@@ -111,18 +109,18 @@ func NewInMemoryPresetRepository() *InMemoryPresetRepository {
 	return &InMemoryPresetRepository{presets: presets, byID: byID, byEmail: byEmail}
 }
 
-func (r *InMemoryPresetRepository) List() []DemoPreset {
-	out := make([]DemoPreset, len(r.presets))
+func (r *InMemoryPresetRepository) List() []identity.DemoPreset {
+	out := make([]identity.DemoPreset, len(r.presets))
 	copy(out, r.presets)
 	return out
 }
 
-func (r *InMemoryPresetRepository) FindByID(id string) (DemoPreset, bool) {
+func (r *InMemoryPresetRepository) FindByID(id string) (identity.DemoPreset, bool) {
 	p, ok := r.byID[id]
 	return p, ok
 }
 
-func (r *InMemoryPresetRepository) FindByEmail(email string) (DemoPreset, bool) {
+func (r *InMemoryPresetRepository) FindByEmail(email string) (identity.DemoPreset, bool) {
 	p, ok := r.byEmail[strings.ToLower(strings.TrimSpace(email))]
 	return p, ok
 }

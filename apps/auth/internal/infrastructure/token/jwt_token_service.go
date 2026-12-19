@@ -1,29 +1,18 @@
-package auth
+package token
 
 import (
 	"fmt"
 	"time"
 
+	"agent-boilerplate/apps/auth/internal/domain/identity"
+
 	"github.com/golang-jwt/jwt/v5"
 )
 
-type IssueInput struct {
-	Sub       string
-	TenantID  TenantID
-	Role      Role
-	ActorType ActorType
-}
-
-type TokenService interface {
-	Issue(input IssueInput) (string, Claims, error)
-	Verify(tokenString string) (Claims, error)
-	TTLSeconds() int
-}
-
 type jwtPayload struct {
-	TenantID  TenantID  `json:"tenant_id"`
-	Role      Role      `json:"role"`
-	ActorType ActorType `json:"actor_type"`
+	TenantID  identity.TenantID  `json:"tenant_id"`
+	Role      identity.Role      `json:"role"`
+	ActorType identity.ActorType `json:"actor_type"`
 	jwt.RegisteredClaims
 }
 
@@ -46,18 +35,18 @@ func (s *JwtTokenService) TTLSeconds() int {
 	return int(s.ttl.Seconds())
 }
 
-func (s *JwtTokenService) Issue(input IssueInput) (string, Claims, error) {
+func (s *JwtTokenService) Issue(input identity.IssueInput) (string, identity.Claims, error) {
 	if input.Sub == "" {
-		return "", Claims{}, fmt.Errorf("sub is required")
+		return "", identity.Claims{}, fmt.Errorf("sub is required")
 	}
-	if err := ValidateTenant(input.TenantID); err != nil {
-		return "", Claims{}, err
+	if err := identity.ValidateTenant(input.TenantID); err != nil {
+		return "", identity.Claims{}, err
 	}
-	if err := ValidateRole(input.Role); err != nil {
-		return "", Claims{}, err
+	if err := identity.ValidateRole(input.Role); err != nil {
+		return "", identity.Claims{}, err
 	}
-	if err := ValidateActorType(input.ActorType); err != nil {
-		return "", Claims{}, err
+	if err := identity.ValidateActorType(input.ActorType); err != nil {
+		return "", identity.Claims{}, err
 	}
 
 	now := time.Now().UTC()
@@ -74,13 +63,13 @@ func (s *JwtTokenService) Issue(input IssueInput) (string, Claims, error) {
 		},
 	}
 
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, payload)
-	signed, err := token.SignedString(s.secret)
+	jwtToken := jwt.NewWithClaims(jwt.SigningMethodHS256, payload)
+	signed, err := jwtToken.SignedString(s.secret)
 	if err != nil {
-		return "", Claims{}, fmt.Errorf("sign jwt: %w", err)
+		return "", identity.Claims{}, fmt.Errorf("sign jwt: %w", err)
 	}
 
-	claims := Claims{
+	claims := identity.Claims{
 		Sub:       input.Sub,
 		TenantID:  input.TenantID,
 		Role:      input.Role,
@@ -91,37 +80,37 @@ func (s *JwtTokenService) Issue(input IssueInput) (string, Claims, error) {
 	return signed, claims, nil
 }
 
-func (s *JwtTokenService) Verify(tokenString string) (Claims, error) {
+func (s *JwtTokenService) Verify(tokenString string) (identity.Claims, error) {
 	parsed, err := jwt.ParseWithClaims(
 		tokenString,
 		&jwtPayload{},
 		func(t *jwt.Token) (any, error) {
 			if _, ok := t.Method.(*jwt.SigningMethodHMAC); !ok {
-				return nil, ErrInvalidToken
+				return nil, identity.ErrInvalidToken
 			}
 			return s.secret, nil
 		},
 		jwt.WithValidMethods([]string{jwt.SigningMethodHS256.Alg()}),
 	)
 	if err != nil || !parsed.Valid {
-		return Claims{}, ErrInvalidToken
+		return identity.Claims{}, identity.ErrInvalidToken
 	}
 
 	payload, ok := parsed.Claims.(*jwtPayload)
 	if !ok || payload.Subject == "" || payload.ExpiresAt == nil {
-		return Claims{}, ErrInvalidToken
+		return identity.Claims{}, identity.ErrInvalidToken
 	}
-	if err := ValidateTenant(payload.TenantID); err != nil {
-		return Claims{}, ErrInvalidToken
+	if err := identity.ValidateTenant(payload.TenantID); err != nil {
+		return identity.Claims{}, identity.ErrInvalidToken
 	}
-	if err := ValidateRole(payload.Role); err != nil {
-		return Claims{}, ErrInvalidToken
+	if err := identity.ValidateRole(payload.Role); err != nil {
+		return identity.Claims{}, identity.ErrInvalidToken
 	}
-	if err := ValidateActorType(payload.ActorType); err != nil {
-		return Claims{}, ErrInvalidToken
+	if err := identity.ValidateActorType(payload.ActorType); err != nil {
+		return identity.Claims{}, identity.ErrInvalidToken
 	}
 
-	claims := Claims{
+	claims := identity.Claims{
 		Sub:       payload.Subject,
 		TenantID:  payload.TenantID,
 		Role:      payload.Role,

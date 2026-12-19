@@ -9,8 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"agent-boilerplate/apps/auth/internal/auth"
-	"agent-boilerplate/apps/auth/internal/handler"
+	authapp "agent-boilerplate/apps/auth/internal/application/auth"
+	"agent-boilerplate/apps/auth/internal/infrastructure/persistence"
+	"agent-boilerplate/apps/auth/internal/infrastructure/token"
+	httpapi "agent-boilerplate/apps/auth/internal/presentation/http"
 
 	"github.com/gin-gonic/gin"
 )
@@ -27,9 +29,10 @@ func main() {
 	secret := envOr("JWT_SECRET", "dev-only-local-jwt-secret-change-in-production-32bytes")
 	ttlSeconds := envIntOr("JWT_TTL_SECONDS", 900)
 
-	presets := auth.NewInMemoryPresetRepository()
-	tokens := auth.NewJwtTokenService(secret, time.Duration(ttlSeconds)*time.Second)
-	router := handler.NewRouter(presets, tokens)
+	presets := persistence.NewInMemoryPresetRepository()
+	tokens := token.NewJwtTokenService(secret, time.Duration(ttlSeconds)*time.Second)
+	authService := authapp.NewService(presets, tokens)
+	router := httpapi.NewRouter(authService)
 
 	addr := ":" + port
 	log.Printf("[auth] listening on http://localhost%s (OpenAPI: /openapi.json, Docs: /docs)", addr)
