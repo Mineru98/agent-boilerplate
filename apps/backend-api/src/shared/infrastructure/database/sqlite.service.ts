@@ -1,7 +1,9 @@
-import { Injectable, OnModuleDestroy } from '@nestjs/common';
+import { Inject, Injectable, OnModuleDestroy, Optional } from '@nestjs/common';
 import { existsSync, mkdirSync } from 'node:fs';
 import { dirname, isAbsolute, resolve } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
+
+export const SQLITE_DB_PATH = Symbol('SQLITE_DB_PATH');
 
 function findWorkspaceRoot(startDir: string): string {
   let dir = startDir;
@@ -27,7 +29,7 @@ export class SqliteService implements OnModuleDestroy {
   readonly db: DatabaseSync;
   readonly dbPath: string;
 
-  constructor(customPath?: string) {
+  constructor(@Optional() @Inject(SQLITE_DB_PATH) customPath?: string) {
     const rawPath =
       customPath ??
       process.env.SQLITE_PATH ??

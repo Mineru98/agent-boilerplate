@@ -11,19 +11,19 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { ApiResponse, InventorySummaryDto, ItemDto } from '@repo/shared-types';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import type { TenantContext } from '../../../shared/domain/tenant-context';
 import {
   CurrentTenant,
   HumanOnly,
   RequireRoles,
-  type TenantContext,
-} from '../auth/tenant-context.decorator';
-import { ErpService } from './erp.service';
+} from '../../../shared/infrastructure/security/auth.decorators';
+import { JwtAuthGuard } from '../../../shared/infrastructure/security/jwt-auth.guard';
+import { InventoryService } from '../application/inventory.service';
 
 @Controller('items')
 @UseGuards(JwtAuthGuard)
 export class ItemsController {
-  constructor(@Inject(ErpService) private readonly erp: ErpService) {}
+  constructor(@Inject(InventoryService) private readonly inventory: InventoryService) {}
 
   @Get()
   @RequireRoles('viewer', 'staff', 'admin')
@@ -34,7 +34,7 @@ export class ItemsController {
   ): ApiResponse<ItemDto[]> {
     return {
       ok: true,
-      data: this.erp.listItems(ctx, {
+      data: this.inventory.listItems(ctx, {
         query,
         lowStockOnly: lowStockOnly === 'true' || lowStockOnly === '1',
       }),
@@ -44,19 +44,19 @@ export class ItemsController {
   @Get('summary')
   @RequireRoles('viewer', 'staff', 'admin')
   summary(@CurrentTenant() ctx: TenantContext): ApiResponse<InventorySummaryDto> {
-    return { ok: true, data: this.erp.getInventorySummary(ctx) };
+    return { ok: true, data: this.inventory.getInventorySummary(ctx) };
   }
 
   @Get(':id')
   @RequireRoles('viewer', 'staff', 'admin')
   getOne(@CurrentTenant() ctx: TenantContext, @Param('id') id: string): ApiResponse<ItemDto> {
-    return { ok: true, data: this.erp.getItem(ctx, id) };
+    return { ok: true, data: this.inventory.getItem(ctx, id) };
   }
 
   @Post()
   @RequireRoles('admin')
   create(@CurrentTenant() ctx: TenantContext, @Body() body: unknown): ApiResponse<ItemDto> {
-    return { ok: true, data: this.erp.createItem(ctx, body) };
+    return { ok: true, data: this.inventory.createItem(ctx, body) };
   }
 
   @Patch(':id')
@@ -66,7 +66,7 @@ export class ItemsController {
     @Param('id') id: string,
     @Body() body: unknown,
   ): ApiResponse<ItemDto> {
-    return { ok: true, data: this.erp.updateItem(ctx, id, body) };
+    return { ok: true, data: this.inventory.updateItem(ctx, id, body) };
   }
 
   @Delete(':id')
@@ -76,6 +76,6 @@ export class ItemsController {
     @CurrentTenant() ctx: TenantContext,
     @Param('id') id: string,
   ): ApiResponse<{ deleted: true; id: string }> {
-    return { ok: true, data: this.erp.deleteItem(ctx, id) };
+    return { ok: true, data: this.inventory.deleteItem(ctx, id) };
   }
 }

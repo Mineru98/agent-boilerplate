@@ -11,19 +11,19 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import type { ApiResponse, OrderDto } from '@repo/shared-types';
-import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import type { TenantContext } from '../../../shared/domain/tenant-context';
 import {
   CurrentTenant,
   HumanOnly,
   RequireRoles,
-  type TenantContext,
-} from '../auth/tenant-context.decorator';
-import { ErpService } from './erp.service';
+} from '../../../shared/infrastructure/security/auth.decorators';
+import { JwtAuthGuard } from '../../../shared/infrastructure/security/jwt-auth.guard';
+import { OrderService } from '../application/order.service';
 
 @Controller('orders')
 @UseGuards(JwtAuthGuard)
 export class OrdersController {
-  constructor(@Inject(ErpService) private readonly erp: ErpService) {}
+  constructor(@Inject(OrderService) private readonly orders: OrderService) {}
 
   @Get()
   @RequireRoles('viewer', 'staff', 'admin')
@@ -31,13 +31,13 @@ export class OrdersController {
     @CurrentTenant() ctx: TenantContext,
     @Query('status') status?: string,
   ): ApiResponse<OrderDto[]> {
-    return { ok: true, data: this.erp.listOrders(ctx, status) };
+    return { ok: true, data: this.orders.listOrders(ctx, status) };
   }
 
   @Post()
   @RequireRoles('staff', 'admin')
   create(@CurrentTenant() ctx: TenantContext, @Body() body: unknown): ApiResponse<OrderDto> {
-    return { ok: true, data: this.erp.createOrder(ctx, body) };
+    return { ok: true, data: this.orders.createOrder(ctx, body) };
   }
 
   @Patch(':id')
@@ -47,7 +47,7 @@ export class OrdersController {
     @Param('id') id: string,
     @Body() body: unknown,
   ): ApiResponse<OrderDto> {
-    return { ok: true, data: this.erp.updateOrderStatus(ctx, id, body) };
+    return { ok: true, data: this.orders.updateOrderStatus(ctx, id, body) };
   }
 
   @Delete(':id')
@@ -57,6 +57,6 @@ export class OrdersController {
     @CurrentTenant() ctx: TenantContext,
     @Param('id') id: string,
   ): ApiResponse<{ deleted: true; id: string }> {
-    return { ok: true, data: this.erp.deleteOrder(ctx, id) };
+    return { ok: true, data: this.orders.deleteOrder(ctx, id) };
   }
 }

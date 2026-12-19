@@ -1,13 +1,7 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
-import type { ActorType, Role, TenantId } from '@repo/shared-types';
+import type { Role } from '@repo/shared-types';
 import type { Request } from 'express';
-
-export interface TenantContext {
-  sub: string;
-  tenantId: TenantId;
-  role: Role;
-  actorType: ActorType;
-}
+import type { TenantContext } from '../../domain/tenant-context';
 
 export interface AuthenticatedRequest extends Request {
   tenantContext?: TenantContext;
