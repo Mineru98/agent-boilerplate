@@ -1,6 +1,7 @@
 import { END, START, StateGraph } from '@langchain/langgraph';
 import { Inject, Injectable } from '@nestjs/common';
-import type { AgentStreamEvent, JwtClaims } from '@repo/shared-types';
+import type { A2uiActionPayload, AgentStreamEvent, JwtClaims } from '@repo/shared-types';
+import { A2uiService } from '../../a2ui/application/a2ui.service';
 import {
   CHECKPOINT_REPOSITORY,
   type CheckpointRepository,
@@ -23,6 +24,7 @@ export interface RunAgentGraphInput {
   rawToken: string;
   message: string;
   confirmedTool?: { name: string; args: Record<string, unknown> };
+  a2uiAction?: A2uiActionPayload;
 }
 
 @Injectable()
@@ -36,6 +38,7 @@ export class AgentGraphService {
     @Inject(THREAD_REPOSITORY) private readonly threads: ThreadRepository,
     @Inject(CHECKPOINT_REPOSITORY) private readonly checkpoints: CheckpointRepository,
     @Inject(PUBSUB_PORT) private readonly pubsub: PubSubPort,
+    @Inject(A2uiService) private readonly a2ui: A2uiService,
   ) {
     this.compiledGraph = this.buildGraph();
   }
@@ -62,6 +65,7 @@ export class AgentGraphService {
       erp: this.erp,
       threads: this.threads,
       checkpoints: this.checkpoints,
+      a2ui: this.a2ui,
       emit: (state, event) => this.emit(state, event),
     });
 
@@ -74,6 +78,7 @@ export class AgentGraphService {
       .addConditionalEdges('load_policy', (state) => {
         if (state.intent === 'tool_call') return 'execute_tool';
         if (state.intent === 'delete_blocked') return 'synthesize_response';
+        if (state.directText) return 'synthesize_response';
         return 'plan_action';
       })
       .addConditionalEdges('plan_action', (state) =>
@@ -93,6 +98,7 @@ export class AgentGraphService {
         rawToken: input.rawToken,
         userMessage: input.message,
         confirmedTool: input.confirmedTool ?? null,
+        a2uiAction: input.a2uiAction ?? null,
       });
       return output.finalResponse;
     } catch (err) {

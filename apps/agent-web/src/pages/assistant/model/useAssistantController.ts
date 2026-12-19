@@ -130,5 +130,6 @@ export function useAssistantController(config: WidgetConfig) {
     sendMessage,
     confirmAskUser: stream.confirmAskUser,
     cancelAskUser: stream.cancelAskUser,
+    dispatchA2uiAction: stream.dispatchA2uiAction,
   };
 }

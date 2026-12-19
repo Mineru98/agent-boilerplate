@@ -9,6 +9,7 @@ import {
   Res,
   UseGuards,
 } from '@nestjs/common';
+import { A2uiActionPayloadSchema } from '@repo/shared-types';
 import type { Response } from 'express';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
@@ -27,6 +28,7 @@ const AgentStreamBodySchema = z.object({
       args: z.record(z.unknown()),
     })
     .optional(),
+  a2ui_action: A2uiActionPayloadSchema.optional(),
 });
 
 @Controller('agent')
@@ -81,6 +83,7 @@ export class AgentStreamController {
         rawToken: auth.rawToken,
         message: parsed.data.message,
         confirmedTool: parsed.data.confirmed_tool,
+        a2uiAction: parsed.data.a2ui_action,
       });
     } catch {
       // Error event has already been streamed via pubsub.

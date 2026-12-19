@@ -1,5 +1,6 @@
 import type { AgentStreamEvent } from '@repo/shared-types';
 import type { ChatMessage } from '@/entities/message';
+import { applyA2uiMessageToMap } from '@/features/a2ui';
 
 export function applyStreamEventToMessage(
   message: ChatMessage,
@@ -8,6 +9,11 @@ export function applyStreamEventToMessage(
   switch (event.kind) {
     case 'ask_user':
       return { ...message, askQuestion: event.question, askStatus: 'pending' };
+    case 'a2ui':
+      return {
+        ...message,
+        a2uiSurfaces: applyA2uiMessageToMap(message.a2uiSurfaces, event.message),
+      };
     case 'tool_start':
       return { ...message, toolBadge: { label: `/${event.tool} 실행 중...` } };
     case 'tool_result':

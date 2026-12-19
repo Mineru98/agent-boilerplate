@@ -1,4 +1,4 @@
-import type { AskUserQuestionPayload } from '@repo/shared-types';
+import type { A2uiSurfaceState, AskUserQuestionPayload } from '@repo/shared-types';
 
 export interface ToolBadgeState {
   label: string;
@@ -14,4 +14,5 @@ export interface ChatMessage {
   askQuestion?: AskUserQuestionPayload;
   askStatus?: 'pending' | 'confirmed' | 'cancelled';
   askSummary?: string;
+  a2uiSurfaces?: Record<string, A2uiSurfaceState>;
 }

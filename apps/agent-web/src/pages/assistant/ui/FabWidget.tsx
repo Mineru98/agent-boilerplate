@@ -50,6 +50,7 @@ export function FabWidget({ config }: { config: WidgetConfig }) {
                   void ctrl.confirmAskUser(messageId, toolName, args, summary)
                 }
                 onCancelAskUser={ctrl.cancelAskUser}
+                onA2uiAction={(messageId, action) => void ctrl.dispatchA2uiAction(messageId, action)}
               />
 
               <ChatComposer

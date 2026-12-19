@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { A2uiMessage, A2uiSurfaceState } from './a2ui.js';
 import type { Role, TenantId } from './auth.js';
 import type { AllowedMcpToolName } from './mcp.js';
 
@@ -125,6 +126,7 @@ export interface ChatMessageDto {
   tool_name?: string;
   tool_ok?: boolean;
   blocked?: boolean;
+  a2ui_surfaces?: A2uiSurfaceState[];
   created_at: string;
 }
 
@@ -147,6 +149,12 @@ export type AgentStreamEvent =
       runId: string;
       threadId: string;
       question: AskUserQuestionPayload;
+    }
+  | {
+      kind: 'a2ui';
+      runId: string;
+      threadId: string;
+      message: A2uiMessage;
     }
   | {
       kind: 'tool_start';

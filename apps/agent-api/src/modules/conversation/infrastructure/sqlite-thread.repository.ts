@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import type { ChatMessageDto, ChatThreadDto, TenantId } from '@repo/shared-types';
+import type { A2uiSurfaceState, ChatMessageDto, ChatThreadDto, TenantId } from '@repo/shared-types';
 import { randomUUID } from 'node:crypto';
 import { AgentSqliteService } from '../../../shared/infrastructure/database/agent-sqlite.service';
 import { makeMessagePreview, makeThreadTitle } from '../domain/thread-title.vo';
@@ -24,7 +24,18 @@ interface RawMessageRow {
   tool_name: string | null;
   tool_ok: number | null;
   blocked: number | null;
+  ui_surfaces_json: string | null;
   created_at: string;
+}
+
+function parseSurfacesJson(raw: string | null): A2uiSurfaceState[] | undefined {
+  if (!raw) return undefined;
+  try {
+    const parsed = JSON.parse(raw) as unknown;
+    return Array.isArray(parsed) ? (parsed as A2uiSurfaceState[]) : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 @Injectable()
@@ -150,7 +161,7 @@ export class SqliteThreadRepository implements ThreadRepository {
   ): ChatMessageDto[] {
     const rows = this.sqlite.db
       .prepare(
-        `SELECT id, thread_id, role, content, tool_name, tool_ok, blocked, created_at
+        `SELECT id, thread_id, role, content, tool_name, tool_ok, blocked, ui_surfaces_json, created_at
          FROM chat_messages
          WHERE tenant_id = ? AND sub = ? AND thread_id = ?
          ORDER BY created_at ASC, rowid ASC
@@ -166,6 +177,7 @@ export class SqliteThreadRepository implements ThreadRepository {
       tool_name: row.tool_name ?? undefined,
       tool_ok: row.tool_ok === null ? undefined : row.tool_ok === 1,
       blocked: row.blocked === null ? undefined : row.blocked === 1,
+      a2ui_surfaces: parseSurfacesJson(row.ui_surfaces_json),
       created_at: row.created_at,
     }));
   }
@@ -175,10 +187,15 @@ export class SqliteThreadRepository implements ThreadRepository {
     const id = `msg-${randomUUID().slice(0, 12)}`;
     const now = new Date().toISOString();
 
+    const surfacesJson =
+      input.a2uiSurfaces && input.a2uiSurfaces.length > 0
+        ? JSON.stringify(input.a2uiSurfaces)
+        : null;
+
     this.sqlite.db
       .prepare(
-        `INSERT INTO chat_messages (id, thread_id, tenant_id, sub, role, content, tool_name, tool_ok, blocked, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO chat_messages (id, thread_id, tenant_id, sub, role, content, tool_name, tool_ok, blocked, ui_surfaces_json, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         id,
@@ -190,6 +207,7 @@ export class SqliteThreadRepository implements ThreadRepository {
         input.toolName ?? null,
         input.toolOk === undefined ? null : input.toolOk ? 1 : 0,
         input.blocked === undefined ? null : input.blocked ? 1 : 0,
+        surfacesJson,
         now,
       );
 
@@ -215,6 +233,7 @@ export class SqliteThreadRepository implements ThreadRepository {
       tool_name: input.toolName,
       tool_ok: input.toolOk,
       blocked: input.blocked,
+      a2ui_surfaces: input.a2uiSurfaces,
       created_at: now,
     };
   }

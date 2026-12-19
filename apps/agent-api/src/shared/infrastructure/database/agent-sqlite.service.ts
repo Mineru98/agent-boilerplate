@@ -93,10 +93,18 @@ export class AgentSqliteService implements OnModuleDestroy {
         tool_name TEXT,
         tool_ok INTEGER,
         blocked INTEGER,
+        ui_surfaces_json TEXT,
         created_at TEXT NOT NULL
       );
       CREATE INDEX IF NOT EXISTS idx_chat_messages_thread ON chat_messages(tenant_id, sub, thread_id, created_at ASC);
     `);
+
+    const columns = this.db
+      .prepare('PRAGMA table_info(chat_messages)')
+      .all() as Array<{ name: string }>;
+    if (!columns.some((col) => col.name === 'ui_surfaces_json')) {
+      this.db.exec('ALTER TABLE chat_messages ADD COLUMN ui_surfaces_json TEXT;');
+    }
   }
 
   onModuleDestroy(): void {

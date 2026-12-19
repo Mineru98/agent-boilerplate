@@ -1,5 +1,6 @@
 import { Annotation } from '@langchain/langgraph';
 import type {
+  A2uiActionPayload,
   AskUserQuestionPayload,
   ChatMessageDto,
   JwtClaims,
@@ -22,6 +23,10 @@ export const AgentGraphAnnotation = Annotation.Root({
   rawToken: Annotation<string>(),
   userMessage: Annotation<string>(),
   confirmedTool: Annotation<{ name: string; args: Record<string, unknown> } | null>({
+    reducer: (_prev, next) => next,
+    default: () => null,
+  }),
+  a2uiAction: Annotation<A2uiActionPayload | null>({
     reducer: (_prev, next) => next,
     default: () => null,
   }),

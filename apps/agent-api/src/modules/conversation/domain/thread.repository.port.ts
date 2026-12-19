@@ -1,4 +1,4 @@
-import type { ChatMessageDto, ChatThreadDto, TenantId } from '@repo/shared-types';
+import type { A2uiSurfaceState, ChatMessageDto, ChatThreadDto, TenantId } from '@repo/shared-types';
 
 export interface AppendMessageInput {
   threadId: string;
@@ -7,6 +7,7 @@ export interface AppendMessageInput {
   toolName?: string;
   toolOk?: boolean;
   blocked?: boolean;
+  a2uiSurfaces?: A2uiSurfaceState[];
 }
 
 export interface ThreadRepository {

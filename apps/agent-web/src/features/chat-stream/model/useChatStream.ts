@@ -1,3 +1,4 @@
+import type { A2uiActionPayload } from '@repo/shared-types';
 import { type Dispatch, type SetStateAction, useCallback, useState } from 'react';
 import { isMutatingTool } from '@/entities/mcp-tool';
 import type { ChatMessage } from '@/entities/message';
@@ -7,6 +8,7 @@ import { applyStreamEventToMessage } from './streamReducer';
 export interface RunStreamOptions {
   displayUserText: string;
   confirmedTool?: { name: string; args: Record<string, unknown> };
+  a2uiAction?: A2uiActionPayload;
 }
 
 export interface UseChatStreamParams {
@@ -60,6 +62,7 @@ export function useChatStream({
             message: opts.displayUserText,
             thread_id: activeThreadId ?? undefined,
             confirmed_tool: opts.confirmedTool,
+            a2ui_action: opts.a2uiAction,
           }),
         });
 
@@ -149,10 +152,69 @@ export function useChatStream({
     [setMessages],
   );
 
+  const dispatchA2uiAction = useCallback(
+    async (messageId: string, action: A2uiActionPayload) => {
+      if (action.actionName === 'cancel_surface') {
+        setMessages((prev) => [
+          ...prev.map((m) => {
+            if (m.id !== messageId || !m.a2uiSurfaces?.[action.surfaceId]) return m;
+            return {
+              ...m,
+              a2uiSurfaces: {
+                ...m.a2uiSurfaces,
+                [action.surfaceId]: {
+                  ...m.a2uiSurfaces[action.surfaceId]!,
+                  status: 'cancelled' as const,
+                },
+              },
+            };
+          }),
+          {
+            id: `a-cancel-${Date.now()}`,
+            role: 'assistant',
+            content: '요청을 취소했습니다. 아무 작업도 실행되지 않았습니다.',
+          },
+        ]);
+        return;
+      }
+
+      const displayText =
+        action.summaryText ||
+        (typeof action.context?.message === 'string' && action.context.message) ||
+        (action.targetTool ? `/${action.targetTool} 실행 확정` : '작업 실행 확정');
+
+      if (action.actionName === 'submit_tool') {
+        setMessages((prev) =>
+          prev.map((m) => {
+            if (m.id !== messageId || !m.a2uiSurfaces?.[action.surfaceId]) return m;
+            return {
+              ...m,
+              a2uiSurfaces: {
+                ...m.a2uiSurfaces,
+                [action.surfaceId]: {
+                  ...m.a2uiSurfaces[action.surfaceId]!,
+                  status: 'confirmed' as const,
+                  resolvedSummary: displayText,
+                },
+              },
+            };
+          }),
+        );
+      }
+
+      await runStreamRequest({
+        displayUserText: displayText,
+        a2uiAction: action,
+      });
+    },
+    [runStreamRequest, setMessages],
+  );
+
   return {
     streaming,
     runStreamRequest,
     confirmAskUser,
     cancelAskUser,
+    dispatchA2uiAction,
   };
 }
