@@ -1,0 +1,28 @@
+{
+  "name": "agent-boilerplate",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.5.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "seed": "node scripts/seed.mjs",
+    "build:packages": "pnpm --filter @repo/shared-types build && pnpm --filter @repo/ui build",
+    "build:all": "pnpm build:packages && pnpm --filter @repo/backend-api build && pnpm --filter @repo/agent-api build && pnpm --filter @repo/agent-web build && pnpm --filter @repo/web build && (cd apps/auth && go build -o bin/auth ./cmd/server)",
+    "dev:auth": "cd apps/auth && go run ./cmd/server",
+    "dev:backend": "pnpm --filter @repo/backend-api dev",
+    "dev:agent": "pnpm --filter @repo/agent-api dev",
+    "dev:web": "pnpm --filter @repo/web dev",
+    "dev:widget": "pnpm --filter @repo/agent-web dev",
+    "dev:all": "pnpm build:packages && pnpm seed && concurrently -n auth,backend,agent,widget,web -c blue,green,magenta,yellow,cyan \"pnpm dev:auth\" \"pnpm dev:backend\" \"pnpm dev:agent\" \"pnpm dev:widget\" \"pnpm dev:web\"",
+    "typecheck": "pnpm -r typecheck",
+    "test:auth": "cd apps/auth && go test ./...",
+    "test:unit": "pnpm --filter @repo/agent-api test && pnpm --filter @repo/backend-api test && pnpm test:auth",
+    "verify:scenarios": "node scripts/verify-scenarios.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2",
+    "typescript": "^5.8.2"
+  }
+}
