@@ -3,6 +3,11 @@ import { resolve } from 'node:path';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  resolve: {
+    alias: {
+      '@': resolve(__dirname, 'src'),
+    },
+  },
   plugins: [react()],
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),

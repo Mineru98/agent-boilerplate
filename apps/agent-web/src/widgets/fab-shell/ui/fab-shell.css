@@ -1,0 +1,116 @@
+:host {
+  all: initial;
+  font-family: var(--tds-font-family);
+  color: var(--tds-text-primary);
+}
+
+.tds-fab-root {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 9999;
+  font-family: var(--tds-font-family);
+  color: var(--tds-text-primary);
+}
+
+.tds-fab-trigger {
+  height: 54px;
+  padding: 0 20px;
+  border-radius: var(--tds-radius-pill);
+  border: none;
+  background: var(--tds-blue-500);
+  color: var(--tds-text-inverse);
+  font-family: var(--tds-font-family);
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: var(--tds-shadow-float);
+  transition: background-color 140ms ease, transform 120ms ease;
+}
+
+.tds-fab-trigger:hover {
+  background: var(--tds-blue-600);
+  transform: translateY(-1px);
+}
+
+.tds-fab-panel {
+  width: 390px;
+  max-width: calc(100vw - 32px);
+  height: 560px;
+  max-height: calc(100vh - 104px);
+  background: var(--tds-surface);
+  border-radius: 22px;
+  border: 1px solid var(--tds-border);
+  box-shadow: var(--tds-shadow-float);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  margin-bottom: 12px;
+}
+
+.tds-fab-header {
+  padding: 16px 18px 14px;
+  border-bottom: 1px solid var(--tds-border);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--tds-surface);
+}
+
+.tds-fab-header__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.tds-fab-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tds-fab-icon-btn {
+  border: 1px solid var(--tds-border);
+  background: var(--tds-surface);
+  color: var(--tds-text-secondary);
+  height: 30px;
+  padding: 0 9px;
+  border-radius: var(--tds-radius-pill);
+  cursor: pointer;
+  font-family: var(--tds-font-family);
+  font-size: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.tds-fab-icon-btn:hover,
+.tds-fab-icon-btn--active {
+  border-color: var(--tds-blue-500);
+  background: var(--tds-blue-50);
+  color: var(--tds-blue-600);
+}
+
+.tds-fab-close {
+  border: none;
+  background: var(--tds-bg);
+  color: var(--tds-text-secondary);
+  width: 30px;
+  height: 30px;
+  border-radius: var(--tds-radius-pill);
+  cursor: pointer;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+
+.tds-fab-close:hover {
+  background: var(--tds-border);
+}

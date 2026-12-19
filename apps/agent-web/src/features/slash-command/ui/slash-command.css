@@ -1,0 +1,51 @@
+.tds-fab-slash-menu {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: calc(100% + 6px);
+  max-height: 310px;
+  overflow-y: auto;
+  background: var(--tds-surface);
+  border: 1px solid var(--tds-border);
+  border-radius: 16px;
+  box-shadow: var(--tds-shadow-float);
+  padding: 6px;
+  z-index: 20;
+}
+
+.tds-fab-slash-menu__title {
+  padding: 6px 10px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--tds-text-tertiary);
+}
+
+.tds-fab-slash-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  text-align: left;
+  padding: 10px 10px;
+  border-radius: 11px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-family: var(--tds-font-family);
+}
+
+.tds-fab-slash-item:hover,
+.tds-fab-slash-item--active {
+  background: var(--tds-blue-50);
+}
+
+.tds-fab-slash-item__cmd {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tds-blue-600);
+}
+
+.tds-fab-slash-item__desc {
+  font-size: 12px;
+  color: var(--tds-text-secondary);
+}
