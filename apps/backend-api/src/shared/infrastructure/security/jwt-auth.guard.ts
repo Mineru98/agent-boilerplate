@@ -8,7 +8,7 @@ import {
 } from '@nestjs/common';
 import { Reflector } from '@nestjs/core';
 import { DELETE_DENIED_MESSAGE, parseJwtClaims, type Role } from '@repo/shared-types';
-import jwt from 'jsonwebtoken';
+import * as jwt from 'jsonwebtoken';
 import { type AuthenticatedRequest, HUMAN_ONLY_KEY, ROLES_KEY } from './auth.decorators';
 
 const DEFAULT_JWT_SECRET = 'dev-only-local-jwt-secret-change-in-production-32bytes';

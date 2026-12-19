@@ -5,7 +5,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { parseJwtClaims } from '@repo/shared-types';
-import jwt from 'jsonwebtoken';
+import * as jwt from 'jsonwebtoken';
 import type { AgentAuthenticatedRequest } from './agent-auth.decorator';
 
 const DEFAULT_JWT_SECRET = 'dev-only-local-jwt-secret-change-in-production-32bytes';
