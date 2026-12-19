@@ -1,0 +1,11 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--tds-bg);
+  color: var(--tds-text-primary);
+  font-family: var(--tds-font-family);
+  -webkit-font-smoothing: antialiased;
+}

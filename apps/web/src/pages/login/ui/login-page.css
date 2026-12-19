@@ -1,0 +1,118 @@
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 16px;
+}
+
+.auth-container {
+  width: 100%;
+  max-width: 440px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.auth-brand__name {
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.auth-card {
+  padding: 26px;
+}
+
+.auth-form {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-error {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--tds-danger-bg);
+  color: var(--tds-danger);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 20px 0 14px;
+  color: var(--tds-text-tertiary);
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--tds-border);
+}
+
+.auth-quick-accounts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.auth-quick-btn {
+  border: 1px solid var(--tds-border);
+  background: var(--tds-surface-subtle);
+  border-radius: 12px;
+  padding: 10px 11px;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--tds-font-family);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.auth-quick-btn:hover {
+  border-color: var(--tds-blue-500);
+  background: var(--tds-blue-50);
+}
+
+.auth-quick-btn__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tds-text-primary);
+}
+
+.auth-quick-btn__company {
+  font-size: 11.5px;
+  color: var(--tds-text-secondary);
+}
+
+.auth-quick-btn__email {
+  font-size: 11px;
+  color: var(--tds-text-tertiary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .auth-quick-accounts {
+    grid-template-columns: 1fr;
+  }
+}
